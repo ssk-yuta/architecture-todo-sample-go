@@ -104,6 +104,36 @@ chmod +x start.sh
 
 ## 📡 API仕様
 
+### Swagger UI
+
+API仕様は **Swagger/OpenAPI 3.0** 形式で定義されています。
+
+#### 🌐 オンラインで確認（GitHub Pages）
+
+**📍 [Swagger UIを開く](https://ssk-yuta.github.io/architecture-todo-sample-go/)**
+
+GitHub Pagesでホスティングされているため、インストール不要でAPI仕様を確認できます。
+
+**自動デプロイ**: GitHub Actionsによりmainブランチへのプッシュ時に自動でデプロイされます。
+[![Deploy to GitHub Pages](https://github.com/ssk-yuta/architecture-todo-sample-go/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/ssk-yuta/architecture-todo-sample-go/actions/workflows/deploy-pages.yml)
+
+#### 🎯 ローカルでの確認
+
+1. **ローカルHTTPサーバーを起動**:
+   ```bash
+   # プロジェクトルートで実行
+   python3 -m http.server 8000
+   ```
+
+2. **ブラウザで開く**: http://localhost:8000/
+
+3. **対話的にAPIをテスト**: Try it out機能で実際のAPIサーバーと通信可能
+
+#### 📄 関連ファイル
+- **API仕様**: [`swagger.yaml`](./swagger.yaml) - OpenAPI 3.0形式の完全な仕様
+- **Swagger UI**: [`docs/swagger-ui/index.html`](./docs/swagger-ui/index.html) - 対話的なドキュメント
+- **詳細仕様**: [`docs/API_SPECIFICATION.md`](./docs/API_SPECIFICATION.md) - 使用例とcurlコマンド
+
 ### エンドポイント
 
 すべてのアーキテクチャで以下のエンドポイントが利用可能です：

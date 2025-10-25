@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Go Architecture Patterns - TODO API Documentation</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.9.0/swagger-ui.css">
+  <style>
+    html {
+      box-sizing: border-box;
+      overflow: -moz-scrollbars-vertical;
+      overflow-y: scroll;
+    }
+    *,
+    *:before,
+    *:after {
+      box-sizing: inherit;
+    }
+    body {
+      margin: 0;
+      background: #fafafa;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 2rem 1rem;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 600;
+    }
+    .header p {
+      margin: 0.5rem 0 0 0;
+      opacity: 0.95;
+      font-size: 1.1rem;
+    }
+    .info-banner {
+      background: #f0f4f8;
+      border-left: 4px solid #667eea;
+      padding: 1rem 1.5rem;
+      margin: 1rem 2rem;
+      border-radius: 4px;
+    }
+    .info-banner h3 {
+      margin: 0 0 0.5rem 0;
+      color: #2d3748;
+    }
+    .info-banner ul {
+      margin: 0.5rem 0;
+      padding-left: 1.5rem;
+    }
+    .info-banner li {
+      margin: 0.25rem 0;
+      color: #4a5568;
+    }
+    .github-link {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: rgba(255,255,255,0.2);
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      color: white;
+      text-decoration: none;
+      font-weight: 500;
+      transition: background 0.3s;
+    }
+    .github-link:hover {
+      background: rgba(255,255,255,0.3);
+    }
+    @media (max-width: 768px) {
+      .github-link {
+        position: static;
+        display: inline-block;
+        margin-top: 1rem;
+      }
+      .info-banner {
+        margin: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <a href="https://github.com/ssk-yuta/architecture-todo-sample-go" class="github-link" target="_blank">
+      View on GitHub →
+    </a>
+    <h1>🏗️ Go Architecture Patterns</h1>
+    <p>TODO API - 4つのアーキテクチャパターンで実装</p>
+  </div>
+
+  <div class="info-banner">
+    <h3>📍 API サーバー情報</h3>
+    <p>このAPIは4つの異なるアーキテクチャパターンで実装されています。各サーバーをローカルで起動してテストできます：</p>
+    <ul>
+      <li><strong>Layered Architecture</strong> - <code>http://localhost:8080</code></li>
+      <li><strong>Clean Architecture</strong> - <code>http://localhost:8081</code></li>
+      <li><strong>Hexagonal Architecture</strong> - <code>http://localhost:8082</code></li>
+      <li><strong>DDD Architecture</strong> - <code>http://localhost:8083</code></li>
+    </ul>
+    <p style="margin-top: 1rem; color: #718096;">
+      💡 <strong>ヒント</strong>: 「Try it out」機能を使用するには、まずローカルでAPIサーバーを起動してください。
+      <br>
+      起動方法: <code>make run-all</code> または <code>./start.sh</code>
+    </p>
+  </div>
+
+  <div id="swagger-ui"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.9.0/swagger-ui-bundle.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.9.0/swagger-ui-standalone-preset.js"></script>
+  <script>
+    window.onload = function() {
+      // GitHub Pagesの場合、リポジトリ名がパスに含まれる可能性があるため対応
+      const pathPrefix = window.location.pathname.replace(/\/+$/, '').replace(/\/index\.html$/, '');
+      const swaggerUrl = pathPrefix ? `${pathPrefix}/swagger.yaml` : './swagger.yaml';
+
+      const ui = SwaggerUIBundle({
+        url: swaggerUrl,
+        dom_id: '#swagger-ui',
+        deepLinking: true,
+        presets: [
+          SwaggerUIBundle.presets.apis,
+          SwaggerUIStandalonePreset
+        ],
+        plugins: [
+          SwaggerUIBundle.plugins.DownloadUrl
+        ],
+        layout: "StandaloneLayout",
+        // Try It Out機能を有効化
+        tryItOutEnabled: true,
+        // デフォルトでモデルを展開
+        docExpansion: "list",
+        // デフォルトでモデルの詳細を展開
+        defaultModelsExpandDepth: 1,
+        // リクエスト時のタイムアウト設定（ミリ秒）
+        requestInterceptor: (request) => {
+          // GitHub Pagesからローカルホストへのリクエストの場合、CORSの警告を表示
+          if (request.url && request.url.includes('localhost')) {
+            console.warn('ローカルサーバーへのリクエスト:', request.url);
+            console.warn('CORSエラーが発生する可能性があります。ローカルでAPIサーバーが起動していることを確認してください。');
+          }
+          request.timeout = 30000;
+          return request;
+        },
+        // レスポンスインターセプター
+        responseInterceptor: (response) => {
+          if (!response.ok && response.status === 0) {
+            console.error('リクエストに失敗しました。APIサーバーが起動していることを確認してください。');
+          }
+          return response;
+        }
+      });
+
+      window.ui = ui;
+    };
+  </script>
+</body>
+</html>

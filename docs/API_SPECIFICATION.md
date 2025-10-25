@@ -1,274 +1,54 @@
-# TODO API Specification (OpenAPI 3.0)
+# TODO API Specification
 
-```yaml
-openapi: 3.0.0
-info:
-  title: TODO API - Architecture Patterns
-  description: |
-    4つの異なるアーキテクチャパターンで実装されたTODO APIの仕様書。
-    全てのアーキテクチャで同一のAPI仕様を実装しています。
-  version: 1.0.0
-  contact:
-    name: Architecture Patterns Project
-  license:
-    name: MIT
+## 📄 API仕様書
 
-servers:
-  - url: http://localhost:8080
-    description: Layered Architecture
-  - url: http://localhost:8081
-    description: Clean Architecture
-  - url: http://localhost:8082
-    description: Hexagonal Architecture
-  - url: http://localhost:8083
-    description: DDD Architecture
+### Swagger/OpenAPI形式
 
-tags:
-  - name: health
-    description: ヘルスチェック
-  - name: todos
-    description: TODO管理
+API仕様は **OpenAPI 3.0** 形式で定義されています：
+- **仕様ファイル**: [`../swagger.yaml`](../swagger.yaml)
+- **Swagger UI**: [`swagger-ui/index.html`](swagger-ui/index.html)
 
-paths:
-  /health:
-    get:
-      summary: ヘルスチェック
-      description: サービスの稼働状態を確認します
-      tags:
-        - health
-      responses:
-        '200':
-          description: サービスが正常に稼働中
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                    example: ok
-                  architecture:
-                    type: string
-                    enum: [layered, clean, hexagonal, ddd]
-                    example: layered
+### Swagger UIでの確認方法
 
-  /todos:
-    get:
-      summary: TODO一覧取得
-      description: 全てのTODOを取得します
-      tags:
-        - todos
-      responses:
-        '200':
-          description: TODO一覧
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Todo'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+1. **ローカルHTTPサーバーを起動**（CORSエラーを回避するため）:
+   ```bash
+   # プロジェクトルートで実行
+   python3 -m http.server 8000
+   # または
+   npx http-server -p 8000
+   ```
 
-    post:
-      summary: TODO作成
-      description: 新しいTODOを作成します
-      tags:
-        - todos
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateTodoRequest'
-      responses:
-        '201':
-          description: TODOが正常に作成されました
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Todo'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+2. **ブラウザでSwagger UIを開く**:
+   ```
+   http://localhost:8000/docs/swagger-ui/
+   ```
 
-  /todos/{id}:
-    parameters:
-      - $ref: '#/components/parameters/TodoId'
+3. **Try it out機能**:
+   - 各エンドポイントの「Try it out」ボタンをクリック
+   - パラメータを入力して「Execute」をクリック
+   - 実際のAPIサーバーが起動していれば、直接テスト可能
 
-    get:
-      summary: TODO取得
-      description: 指定されたIDのTODOを取得します
-      tags:
-        - todos
-      responses:
-        '200':
-          description: TODO詳細
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Todo'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+### API概要
 
-    put:
-      summary: TODO更新
-      description: 指定されたIDのTODOを更新します
-      tags:
-        - todos
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/UpdateTodoRequest'
-      responses:
-        '200':
-          description: TODOが正常に更新されました
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Todo'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+| エンドポイント | メソッド | 説明 |
+|-------------|---------|------|
+| `/health` | GET | ヘルスチェック |
+| `/todos` | GET | TODO一覧取得 |
+| `/todos` | POST | TODO作成 |
+| `/todos/{id}` | GET | TODO取得 |
+| `/todos/{id}` | PUT | TODO更新 |
+| `/todos/{id}` | DELETE | TODO削除 |
 
-    delete:
-      summary: TODO削除
-      description: 指定されたIDのTODOを削除します
-      tags:
-        - todos
-      responses:
-        '204':
-          description: TODOが正常に削除されました
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
+### サーバー
 
-components:
-  parameters:
-    TodoId:
-      name: id
-      in: path
-      description: TODO ID
-      required: true
-      schema:
-        type: integer
-        format: int64
-        minimum: 1
-      example: 1
+4つの異なるアーキテクチャで同一のAPIを提供：
 
-  schemas:
-    Todo:
-      type: object
-      properties:
-        id:
-          type: integer
-          format: int64
-          description: TODO ID
-          example: 1
-        title:
-          type: string
-          description: TODOのタイトル
-          example: "買い物に行く"
-        completed:
-          type: boolean
-          description: 完了フラグ
-          example: false
-        created_at:
-          type: string
-          format: date-time
-          description: 作成日時（RFC3339形式）
-          example: "2025-10-25T12:00:00Z"
-        updated_at:
-          type: string
-          format: date-time
-          description: 更新日時（RFC3339形式）
-          example: "2025-10-25T12:00:00Z"
-      required:
-        - id
-        - title
-        - completed
-        - created_at
-        - updated_at
-
-    CreateTodoRequest:
-      type: object
-      properties:
-        title:
-          type: string
-          description: TODOのタイトル
-          minLength: 1
-          example: "新しいタスク"
-      required:
-        - title
-
-    UpdateTodoRequest:
-      type: object
-      properties:
-        title:
-          type: string
-          description: TODOのタイトル（省略可）
-          minLength: 1
-          example: "更新されたタスク"
-        completed:
-          type: boolean
-          description: 完了フラグ（省略可）
-          example: true
-      description: titleとcompletedの両方またはいずれかを指定
-
-    ErrorResponse:
-      type: object
-      properties:
-        error:
-          type: string
-          description: エラーメッセージ
-          example: "todo not found"
-      required:
-        - error
-
-  responses:
-    BadRequest:
-      description: リクエストが不正です
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorResponse'
-          examples:
-            emptyTitle:
-              summary: タイトルが空
-              value:
-                error: "title cannot be empty"
-            invalidJson:
-              summary: 不正なJSON
-              value:
-                error: "invalid character '}' looking for beginning of value"
-
-    NotFound:
-      description: 指定されたリソースが見つかりません
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorResponse'
-          example:
-            error: "todo not found"
-
-    InternalServerError:
-      description: サーバー内部エラー
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/ErrorResponse'
-          example:
-            error: "internal server error"
-```
+| アーキテクチャ | URL |
+|-------------|-----|
+| Layered | http://localhost:8080 |
+| Clean | http://localhost:8081 |
+| Hexagonal | http://localhost:8082 |
+| DDD | http://localhost:8083 |
 
 ## 使用例
 

@@ -1,0 +1,28 @@
+# GitHub Pages / Jekyll configuration
+title: Go Architecture Patterns - TODO API
+description: 4つの異なるアーキテクチャパターンで実装されたTODO API
+
+# GitHub Pagesでビルドから除外するファイル/ディレクトリ
+exclude:
+  - "*.go"
+  - go.mod
+  - go.sum
+  - go.work
+  - Makefile
+  - docker-compose.yml
+  - start.sh
+  - bin/
+  - vendor/
+  - layered/
+  - clean/
+  - hexagonal/
+  - ddd/
+  - "*.md"
+  - LICENSE
+  - .gitignore
+
+# 含めるファイル
+include:
+  - index.html
+  - swagger.yaml
+  - _config.yml
