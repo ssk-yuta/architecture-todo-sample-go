@@ -1,0 +1,44 @@
+services:
+  layered:
+    build:
+      context: ./layered
+      dockerfile: Dockerfile
+    container_name: todo-layered
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+    restart: unless-stopped
+
+  clean:
+    build:
+      context: ./clean
+      dockerfile: Dockerfile
+    container_name: todo-clean
+    ports:
+      - "8081:8081"
+    environment:
+      - PORT=8081
+    restart: unless-stopped
+
+  hexagonal:
+    build:
+      context: ./hexagonal
+      dockerfile: Dockerfile
+    container_name: todo-hexagonal
+    ports:
+      - "8082:8082"
+    environment:
+      - PORT=8082
+    restart: unless-stopped
+
+  ddd:
+    build:
+      context: ./ddd
+      dockerfile: Dockerfile
+    container_name: todo-ddd
+    ports:
+      - "8083:8083"
+    environment:
+      - PORT=8083
+    restart: unless-stopped
